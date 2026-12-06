@@ -8,7 +8,7 @@ import java.util.Map;
 @RestController
 public class VersionUncoveredController {
 
-    @GetMapping("/")
+    @GetMapping("/uncovered-test")
     public Map<String, String> hello() {
         return Map.of("message", "Hello from jar-versioning-demo");
     }
