@@ -1,5 +1,6 @@
 pipeline {
-	agent any
+	// Run on agent1 (label "docker"): it has the Docker CLI for the image build
+	agent { label 'docker' }
     tools {
         maven 'maven3.9'
         // No jdk line needed: the Jenkins and agent images already include Java 21
@@ -72,23 +73,11 @@ pipeline {
             }
 		}
 
-        stage('Upload to Nexus') {
+        stage('Build Docker Image') {
 			steps {
-				nexusArtifactUploader(
-					nexusVersion: 'nexus3',
-					protocol: 'http',
-					nexusUrl: 'nexus:8081',          // service name, not localhost
-					repository: 'maven-releases',
-					credentialsId: 'nexuslogin',
-					groupId: 'com.example',
-					version: "${APP_VERSION}",
-					artifacts: [
-						[artifactId: 'jar-versioning-demo',
-						 classifier: '',
-						 file: "target/jar-versioning-demo-${APP_VERSION}.jar",
-						 type: 'jar']
-					]
-				)
+				// Uses the Dockerfile in the repo; tags the image with the build version and "latest"
+				sh 'docker build -t jar-versioning-demo:${APP_VERSION} -t jar-versioning-demo:latest .'
+				sh 'docker image ls jar-versioning-demo'
 			}
 		}
 	}
