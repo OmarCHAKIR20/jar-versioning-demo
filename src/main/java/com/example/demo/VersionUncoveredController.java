@@ -9,11 +9,8 @@ import java.util.Map;
 @RestController
 public class VersionUncoveredController {
 
-    @Value("${app.version:unknown}")
-    private String version;
-
     @GetMapping("/")
     public Map<String, String> hello() {
-        return Map.of("message", "Hello from jar-versioning-demo", "version", version);
+        return Map.of("message", "Hello from jar-versioning-demo");
     }
 }

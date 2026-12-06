@@ -57,6 +57,11 @@
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
 			</plugin>
+			<plugin>
+				<groupId>io.springtestkit</groupId>
+				<artifactId>spring-test-kit-maven-plugin</artifactId>
+				<version>0.1.0</version>
+			</plugin>
 		</plugins>
 	</build>
 
