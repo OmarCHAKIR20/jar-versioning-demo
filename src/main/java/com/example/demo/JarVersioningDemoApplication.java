@@ -15,6 +15,7 @@ public class JarVersioningDemoApplication {
     protected JarVersioningDemoApplication() {
     }
 
+
     /**
      * Starts the application.
      *
