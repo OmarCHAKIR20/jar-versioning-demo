@@ -9,6 +9,10 @@ pipeline {
 	environment {
 		// Each build gets its own version: 1.0.1, 1.0.2, ...
 		APP_VERSION = "1.0.${env.BUILD_NUMBER}"
+		// Nexus Docker registry (repository "docker-hosted", port 8082).
+		// "localhost" works here because Docker itself (on the Mac) does the push.
+		REGISTRY = 'localhost:8082'
+		IMAGE = "${REGISTRY}/jar-versioning-demo"
 	}
 
 	stages {
@@ -76,8 +80,28 @@ pipeline {
         stage('Build Docker Image') {
 			steps {
 				// Uses the Dockerfile in the repo; tags the image with the build version and "latest"
-				sh 'docker build -t jar-versioning-demo:${APP_VERSION} -t jar-versioning-demo:latest .'
-				sh 'docker image ls jar-versioning-demo'
+				sh 'docker build -t ${IMAGE}:${APP_VERSION} -t ${IMAGE}:latest .'
+				sh 'docker image ls ${IMAGE}'
+			}
+		}
+
+        stage('Push to Nexus Registry') {
+			steps {
+				withCredentials([usernamePassword(credentialsId: 'nexuslogin',
+						usernameVariable: 'NEXUS_USER', passwordVariable: 'NEXUS_PASS')]) {
+					sh '''
+						echo "$NEXUS_PASS" | docker login ${REGISTRY} -u "$NEXUS_USER" --password-stdin
+						docker push ${IMAGE}:${APP_VERSION}
+						docker push ${IMAGE}:latest
+					'''
+				}
+			}
+			post {
+				always {
+					// Log out and delete the versioned copy on this machine; it now lives in Nexus
+					sh 'docker logout ${REGISTRY} || true'
+					sh 'docker rmi ${IMAGE}:${APP_VERSION} || true'
+				}
 			}
 		}
 	}
